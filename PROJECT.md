@@ -178,7 +178,7 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
 - [x] CRUD: guvohnomalar ro'yxati/qidiruv, qo'shish, tahrirlash, ko'rish, o'chirish
 - [x] PDF blanka: HTML/DomPDF, traktor rasmi, QR (M.O' QK o'rnida), A4 portrait layout, 1 sahifa
 - [x] Guvohnoma raqami generatsiyasi (6 xonali ketma-ketlik) — **vaqtincha taxmin**: raqam xona soni va hozirgi oxirgi raqam buyurtmachidan aniqlanmoqda (2026-12-17); aniqlangach `CertificateNumber` va ustun uzunligi tuzatiladi
-- [x] Birinchi commit va push (`006a72a` + `ef48d72`); Guvohnomalar moduli commiti hali qilinmagan
+- [x] Birinchi commit va push (`006a72a` + `ef48d72`); Guvohnomalar moduli ham commit/push qilindi (`5b1c73f`, 85 fayl)
 
 ## 9. Xosting va joylashtirish (deploy) — AIRNET cPanel, SSH yo'q
 
