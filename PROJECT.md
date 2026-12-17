@@ -24,8 +24,9 @@ Oxirgi yangilanish: 2026-12-17
 | Composer | 2.2.30 |
 | Laravel | skeleton 10.3.3, framework 10.50.5 |
 | Ma'lumotlar bazasi | MariaDB 10.8.4 (OSPanel), baza nomi `tm_guvohnoma` |
-| UI shablon | Tabler (Bootstrap 5.3, MIT) — tanlangan, hali integratsiya qilinmagan |
-| PDF | DomPDF (rejalashtirilgan, eski tizimdagidek) |
+| UI shablon | Tabler 1.8.4 (Bootstrap 5.3, MIT) — statik fayllar `public/assets/tabler/`, login + Bosh sahifa tayyor |
+| PDF | barryvdh/laravel-dompdf 3.1 + dompdf 3.1.6 |
+| QR | simplesoftwareio/simple-qrcode 4.2 (eski tizimdagidek; paket abandoned deb belgilangan, lekin ishlaydi) |
 
 ## 3. Qabul qilingan qarorlar
 
@@ -34,9 +35,16 @@ Oxirgi yangilanish: 2026-12-17
 3. **To'lov tizimi yo'q** — Payme/invoyislar hozircha bo'lmaydi. Keyinchalik buyurtma bo'lsa, alohida modul sifatida qo'shiladi.
 4. **Route'lar to'g'ri** yoziladi. Eski tizimdagi `/public/public/` kabi hostingga moslangan hiyla-nayranglar bo'lmaydi, dashboard `/` da ochiladi.
 5. **Alohida `students` jadvali YO'Q.** O'quvchi ma'lumotlari (F.I.O, pinfl va boshqalar) guvohnoma berish formasida qo'lda kiritiladi va guvohnoma yozuvining o'zida saqlanadi.
-6. **Auth:** oddiy web login + `auth` middleware, **register yo'q** (xuddi eski tizimdagidek). Login maydoni (email yoki username) — hali aniqlanmagan, keyingi bosqichda hal qilinadi.
-7. **UI:** NiceAdmin ishlatilmaydi. **Tabler** tanlandi (Bootstrap 5.3, MIT litsenziya).
+6. **Auth:** oddiy web login + `auth` middleware, **register yo'q** (xuddi eski tizimdagidek). Login maydoni — **email** (Laravel standart `users` jadvali; eski tizimdagi `username` ishlatilmadi).
+7. **UI:** NiceAdmin ishlatilmaydi. **Tabler** tanlandi (Bootstrap 5.3, MIT litsenziya). Node paketlari ishlatilmaydi — Tabler tayyor CSS/JS + ikonka shriftlari `public/assets/tabler/` ga statik nusxalangan (CDN `@tabler/core@1.8.4`,
+   `@tabler/icons-webfont@3` dan olingan).
+   **Sababi:** domen/xosting hali olinmagan, olinadigan xosting Node modullarini/build vositalarini qo'llamasligi ehtimoli bor
+   (buyurtmachining oldingi tajribasi shuni ko'rsatgan). Statik fayllar bilan UI xostingda hech qanday build'siz ishlaydi —
+   fayllar `public/` ichida bo'lgani uchun oddiy upload bilan ketadi.
 8. **DB konflikti qoidasi:** OSPanel va Laragon bir vaqtda qo'shilgan bo'lsa, faqat bittasining DB serveri ishlatiladi. Ikkalasi ham 3306 ni talab qilgani uchun bazalar aralash ko'rinib qoladi. Bu loyiha OSPanelda bo'lgani uchun ishlayotganda Laragon to'xtatiladi (va aksincha).
+9. **Sidebar tuzilishi (3 ta menyu):** Bosh sahifa, Guvohnomalar (mavjudlar ro'yxati), Yangi guvohnoma (berish formasi).
+   Sidebar tepasidagi brend: `"TRAKTORCHI-MASHINIST TALABI" MChJ`.
+10. **Blankada kirill harflari ishlatilmaydi** — hamma yozuv lotin yozuvida (masalan `MCHJ`, `F.I.Sh`).
 
 ## 4. Blanka (PDF) tahlili
 
@@ -67,12 +75,34 @@ Blank yuqori qismda ikki ustunli ramkada:
 **Imlo tuzatishlar (manba PDFdagi xatolar final blankada tuzatiladi):**
 `SHAXRI` → `SHAHRI`, `buyisha` → `bo'yicha`, `Nazaryi amalyet` → `Nazariy amaliyot`,
 `bulimi` → `bo'limi`, `traktorshi-machinist` → `traktorchi-mashinist`,
-`Imtixon` → `Imtihon`, `uquv` → `o'quv`
+`Imtixon` → `Imtihon`, `uquv` → `o'quv`,
+`МЧЖ` (kirill) → `MCHJ` (lotin), `Ф.И.Ш` (kirill) → `F.I.Sh` (lotin)
 
-**Traktor rasmi haqida:** PDF ichidagi yagona rasm 283×178 px (chopda ~85 mm kenglikda, sifati pastroq).
-Yaxshiroq sifat kerak bo'lsa, Word faylidagi asl nusxani so'rash kerak (buyurtmachi yuborishi mumkin).
+**Traktor rasmi haqida:** Buyurtmachi blanka uchun traktor rasmini alohida yubordi — PDF ichidagi
+rasm bilan bir xil ekani tekshirildi. Aset loyihaga joylashtirildi: `resources/blank/tractor.jpg`
+(283×178 px, PDF'dan ajratilgan — chatdagi biriktirilgan fayl kompyuterga saqlanmadi).
+Sifat yetarli bo'lmasa, Word faylidagi asl nusxa bilan almashtiriladi.
 
 **QR mazmuni (reja):** eski tizimdagidek guvohnomani tekshirish/yuklab olish havolasi (id + guvohnoma raqami).
+
+**Yangi guvohnoma formasi maydonlari (har bir o'quvchi uchun o'zgaradigan qiymatlar):**
+
+| Forma maydoni | DB ustuni (reja) | Blanka joyi |
+|---|---|---|
+| F.I.O (familiya, ism, sharif) | `full_name` | Berildi: ... ga |
+| Necha soat o'qigani | `training_hours` | 000 soatli o'quv dasturi |
+| Qaysi toifa | `categories` | AAAAA toifasiga |
+| Boshlang'ich sana | `start_date` | 202__ yil «__» dan |
+| Tugatish sanasi | `end_date` | ... gacha |
+| Imtihon sanasi | `exam_date` | majlis qarori sanasi |
+| Majlis qarori raqami | `meeting_number` | 00-raqamli majlis qarori |
+| Baholar (3 ta: YHHQ, Nazariy amaliyot, Texnikani boshqarish) | `grade_yhhq`, `grade_theory_practice`, `grade_machine_control` | o'ng ustun baholari |
+| Hujjat berilgan sana | `issue_date` | Ushbu hujjat «__» ... berildi |
+| Komissiya rahbari F.I.O | `commission_head_name` | Imtihon komissiyasi rahbari |
+
+Qolgan standart yozuvlar (tashkilot sarlavhasi, 170-son qaror matni, O'zagroinspeksiya bo'sh
+chiziqlari, traktor rasmi, "GUVOHNOMA" yozuvi) tizimning o'zi blankaga yozib beradi.
+**Ish oqimi:** forma to'ldiriladi → **Saqlash** bosiladi → yozuv saqlanadi va QR-kodli blanka (PDF) chiqariladi.
 
 ## 5. Eski tizim (guvohnoma)dan olingan andoza
 
@@ -94,6 +124,34 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
 - [x] Blanka PDF tahlil qilindi, Tabler shabloni tanlandi, QR/inspektor/imlo bo'yicha qarorlar yuqorida qayd etildi
 - [x] Shu hujjat (`PROJECT.md`) yaratildi
 - [x] Birinchi commit (`006a72a`, 81 fayl — Laravel karkas, PROJECT.md, blanka PDF) GitHub `main` ga push qilindi
+- [x] Blanka uchun traktor rasmi tasdiqlandi va `resources/blank/tractor.jpg` ga joylashtirildi (PDF'dan ajratilgan nusxa)
+- [x] Tabler UI integratsiyasi (statik, Node'siz): `public/assets/tabler/` (tabler.min.css/js + tabler-icons shriftlari)
+- [x] Login sahifasi (Tabler sign-in, email+parol, "eslab qolish", xato xabari) va `AuthController` (login/authenticate/logout, `guest`/`auth` middleware)
+- [x] Bosh sahifa (`/` = dashboard, `auth` middleware): sidebar + topbar layout, foydalanuvchi menyusi (logout), stat kartalar (Foydalanuvchilar — real son, Guvohnomalar — modul keyin)
+- [x] Admin foydalanuvchi seed qilindi: `admin@example.com` / `admin123` (lokal demo — ishlab chiqarishda parol albatta almashtiriladi)
+- [x] Testlar yangilandi: mehmon `/` dan login'ga, login/logout oqimi; phpunit sqlite yoqildi. Hammasi: 5 passed
+- [x] UI ko'rinishi buyurtmachi tomonidan ma'qullandi; sidebar'ga o'zgartirish kiritildi: tepasida `"TRAKTORCHI-MASHINIST TALABI" MChJ`,
+  menyular — Bosh sahifa / Guvohnomalar / Yangi guvohnoma. Blankada kirill ishlatilmasligi haqida ham qayd etildi
+- [x] Login tepasidagi brend ham tashkilot nomi bilan almashtirildi (`layouts/auth.blade.php`)
+- [x] Katta ekranda o'qish qulayligi uchun asosiy shrift 16px → 20px ga oshirildi (`public/assets/css/app-custom.css`,
+  ikkala layout'ga ham ulangan; 20px buyurtmachi tomonidan tasdiqlandi — shunday qoladi)
+- [x] Guvohnoma formasi maydonlari aniqlandi (buyurtmachi): F.I.O, soat, toifa, start/end sana, imtihon sanasi,
+  majlis qarori raqami, 3 baho, berilgan sana, komissiya rahbari F.I.O; qolgan matnlarni tizim yozadi.
+  Oqim: Saqlash → QR-kodli blanka (PDF) chiqadi. Toifa maydoni — oddiy matn (checkbox emas)
+- [x] Composer paketlar o'rnatildi (buyurtmachi roziligi bilan): `barryvdh/laravel-dompdf ^3.1`, `simplesoftwareio/simple-qrcode ^4.2`
+- [x] `certificates` migrationi + `Certificate` modeli (Eloquent, students jadvalisiz): raqam (6 xonali, `000001` dan),
+  F.I.O, soat, toifa (matn), sanalar, majlis raqami, 3 baho (3/4/5), berilgan sana, komissiya rahbari, `pdf_path`
+- [x] CRUD: ro'yxat (qidiruv: raqam/F.I.O, pagination), Yangi guvohnoma formasi, ko'rish, tahrirlash (PDF qayta tayyorlanadi), o'chirish
+- [x] PDF blanka (A4 portrait, 1 sahifa): chap/o'ng ustunli ramka, 3 baho matni, QR-kod M.O' QK o'rnida (Muhr vazifasi),
+  inspektor bloki bo'sh chiziqlar bilan, pastda yashil "GUVOHNOMA" + traktor rasmi (`resources/blank/tractor.jpg`).
+  Imlo tuzatildi, kirill yo'q (`MCHJ`, `F.I.Sh` lotincha)
+- [x] QR havola: `GET /guvohnoma/{id}/{raqam}` (ommaviy) → PDF; noto'g'ri raqamda 404
+- [x] Dashboard'dagi guvohnomalar soni real (`Certificate::count()`), sidebar menyulari aktiv havolaga aylandi
+- [x] Testlar: 10 passed (32+ assertion — yaratish+PDF fayl, ro'yxat, QR havola 200/404, yangilash, o'chirish)
+- [ ] **Ochiq savol:** guvohnoma raqami necha xona va hozir nechanchi raqamda — buyurtmachidan aniqlanadi (hozircha 6 xona, `000001` dan)
+- [x] Blankaga tuzatish (buyurtmachi sinovidan keyin): ustunlar nisbati **60/40** (chap/o'ng) — chap ustunda
+  "malakasini oshirdi." bir qatorda tugaydi; QR-kod markazda va atrofida 5px margin bilan.
+  Eslatma: DomPDF'da `table-layout: fixed` + `<col>` bo'lmasa 50% nisbat ishlamaydi (kontentga qarab taqsimlaydi)
 
 ## 7. Boshqa kompyuterda ishni davom ettirish
 
@@ -105,22 +163,48 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
    `.env` dagi DB_* qiymatlarini shu mashinaga moslang (port/user/parol)
 6. **Muhim:** OSPanel va Laragon ikkalasi ham yoqilgan bo'lsa, ishlatilmayotgan stackning
    DB serverini to'xtating — aks holda 3306 konflikt bo'ladi (3-banddagi 8-qarorga qarang)
-7. Migrationlar: `php artisan migrate`
+7. Migrationlar: `php artisan migrate`, admin foydalanuvchi: `php artisan db:seed`
+   (demo: `admin@example.com` / `admin123`)
 8. Tekshiruv: `php artisan test`, keyin `php artisan serve`
+9. Tabler UI `public/assets/tabler/` da statik turibdi — Node/npm kerak emas
 
 ## 8. Keyingi qadamlar (hali aniqlanmagan)
 
-- [ ] Guvohnoma formasi maydonlarining aniq ro'yxati (blanka asosida: F.I.O, pinfl?, toifa, sanalar, soat, bayon raqami, 3 baho, komissiya rahbari F.I.O, berilgan sana...)
-- [ ] `certificates` jadvali migrationi + `Certificate` Eloquent modeli (students jadvali yo'q)
-- [ ] Auth: login sahifasi (Tabler sign-in), middleware, login maydoni (email/username) tanlash
-- [ ] Tabler layout: sidebar/topbar, Blade integration (Vite yoki static asset)
-- [ ] Dashboard (sonlar: foydalanuvchilar, guvohnomalar)
-- [ ] CRUD: guvohnomalar ro'yxati/qidiruv, qo'shish, tahrirlash, ko'rish, o'chirish
-- [ ] PDF blanka: HTML/DomPDF, traktor rasmi, QR (M.O' QK o'rnida), A4 portrait layout
-- [ ] Guvohnoma raqami generatsiyasi (6 xonali ketma-ketlik)
-- [ ] Birinchi commit va push
+- [x] Guvohnoma formasi maydonlarining aniq ro'yxati (4-bo'limdagi jadval: F.I.O, soat, toifa, start/end sana, imtihon sanasi + majlis raqami, 3 baho, berilgan sana, komissiya rahbari F.I.O)
+- [x] `certificates` jadvali migrationi + `Certificate` Eloquent modeli (students jadvali yo'q)
+- [x] Auth: login sahifasi (Tabler sign-in), middleware, login maydoni = email
+- [x] Tabler layout: sidebar/topbar Blade (statik asset, Node'siz)
+- [x] Dashboard (sonlar: foydalanuvchilar — real, guvohnomalar — real)
+- [x] CRUD: guvohnomalar ro'yxati/qidiruv, qo'shish, tahrirlash, ko'rish, o'chirish
+- [x] PDF blanka: HTML/DomPDF, traktor rasmi, QR (M.O' QK o'rnida), A4 portrait layout, 1 sahifa
+- [x] Guvohnoma raqami generatsiyasi (6 xonali ketma-ketlik) — **vaqtincha taxmin**: raqam xona soni va hozirgi oxirgi raqam buyurtmachidan aniqlanmoqda (2026-12-17); aniqlangach `CertificateNumber` va ustun uzunligi tuzatiladi
+- [x] Birinchi commit va push (`006a72a` + `ef48d72`); Guvohnomalar moduli commiti hali qilinmagan
 
-## 9. Eslatmalar
+## 9. Xosting va joylashtirish (deploy) — AIRNET cPanel, SSH yo'q
+
+Domen/xosting AIRNET'dan olingan (cPanel hosting). Xostingda terminal/SSH yo'q — u faqat
+VDS/VPS'da beriladi (provayder yordam xizmati yozuvi, 2026-12-17). Laravel uchun muqobil deploy:
+
+- Turi: loyiha lokalda to'liq yig'iladi (`composer install` → `vendor/` bilan birga yuklanadi).
+  Tabler statik (`public/assets/tabler/`) bo'lgani Node/build talab qilmaydi — shu qaror aynan shunga mos.
+- `.env` serverda qo'lda yaratiladi (lokal `APP_KEY` nusxalanadi, `APP_DEBUG=false`, DB — cPanel MySQL),
+  `bootstrap/cache` dagi config cache yuklanmaydi.
+- Migrationlar: lokalda `php artisan schema:dump` → SQL phpMyAdmin orqali import qilinadi.
+- Bir martalik artisan buyruqlari kerak bo'lsa: cPanel Cron Jobs (daqiqa bo'yicha bir marta qo'yib,
+  keyin o'chiriladi) yoki himoyalangan vaqtincha installer sahifasi (token bilan, ish bitgach darhol o'chiriladi).
+- **Asosiy API usuli (rejalashtirilgan):** cPanel Git Version Control + `.cpanel.yml` deployment tasks.
+  Repo'ga `.cpanel.yml` qo'yiladi, cPanel "Deploy HEAD Commit" bosilganda yoki cPanel UAPI
+  (`VersionControlDeployment/create`, API token bilan) orqali tasks'dagi BASH buyruqlarini serverda bajaradi —
+  shu orqali `composer install`, `php artisan migrate --force`, cache tozalash SSH'siz ishlaydi.
+  PHP/Composer to'liq yo'llarini AIRNET qo'llab-quvvatlashidan aniqlash kerak.
+  Zaxira usul: token bilan himoyalangan vaqtincha HTTP endpoint (`Artisan::call('migrate')`),
+  faqat deploy paytida ochilib, darhol o'chiriladi (ochiq qoldirish xavfli).
+- `storage:link` ga tayanilmaydi — fayllar (PDF) kontroller orqali beriladi (eski tizimdagidek).
+- `public_html` muammosi: Laravel `public/` si symlink yoki `index.php` ko'chirish orqali ulanadi.
+- **Qaror (2026-12-17):** cPanel'da davom etamiz, VPS'ga ko'chmaymiz. Domen ham AIRNET'da qoladi.
+  Deployda cPanel PHP versiyasi Laravel 10 uchun >= 8.1 bo'lishi tekshiriladi.
+
+## 10. Eslatmalar
 
 - Payme parollari eski tizimda kodga hardcode qilingan edi — bu loyihada parol/secret yozilsa, `.env` ga qo'yiladi, kodga emas.
 - Har bir yangi ish shu faylning "Bajarilgan ishlar tarixi" bo'limiga sana bilan qo'shib boriladi.

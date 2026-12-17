@@ -1,0 +1,5 @@
+/* Katta ekranda o'qish qulayligi uchun asosiy shrift kattalashtirilgan (16px -> 20px).
+   rem asosidagi barcha o'lchamlar (matn, sarlavhalar, oraliqlar) proporsional o'sadi. */
+html {
+    font-size: 20px;
+}
