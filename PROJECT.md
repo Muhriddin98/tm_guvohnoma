@@ -14,7 +14,7 @@ Oxirgi yangilanish: 2026-12-17
 - **Maqsad:** Eski "guvohnoma" tiziminin biznes mantiqini yangi, to'g'ri yozilgan tizimda qayta yaratish (guvohnoma berish + PDF blanka chiqarish)
 - **Lokal path:** `D:\OSPanel\domains\tm_guvohnoma`
 - **Git remote:** `https://github.com/Muhriddin98/tm_guvohnoma.git`, branch `main`
-- **Holati:** Laravel karkas tayyor, commit hali qilinmagan. `.env` va `vendor/` `.gitignore` da (repo'ga kirmaydi)
+- **Holati:** Laravel karkas tayyor, birinchi commit GitHub'ga push qilingan (`006a72a`). `.env` va `vendor/` `.gitignore` da (repo'ga kirmaydi)
 
 ## 2. Texnologiyalar (versiyalar)
 
@@ -93,6 +93,7 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
 - [x] Testlar: 2 passed
 - [x] Blanka PDF tahlil qilindi, Tabler shabloni tanlandi, QR/inspektor/imlo bo'yicha qarorlar yuqorida qayd etildi
 - [x] Shu hujjat (`PROJECT.md`) yaratildi
+- [x] Birinchi commit (`006a72a`, 81 fayl — Laravel karkas, PROJECT.md, blanka PDF) GitHub `main` ga push qilindi
 
 ## 7. Boshqa kompyuterda ishni davom ettirish
 
