@@ -41,23 +41,22 @@
                             <td>{{ $certificate->issue_date->format('d.m.Y') }}</td>
                             <td class="text-end">
                                 <div class="btn-group" role="group">
-                                    <a href="{{ route('certificates.show', $certificate) }}" class="btn btn-sm btn-ghost-secondary" title="Ko'rish">
-                                        <i class="ti ti-eye"></i>
+                                    <a href="{{ route('certificates.show', $certificate) }}" class="btn btn-ghost-secondary px-3 py-2" title="Ko'rish">
+                                        <i class="ti ti-eye fs-2"></i>
                                     </a>
-                                    <a href="{{ route('certificates.download', $certificate) }}" target="_blank" class="btn btn-sm btn-ghost-primary" title="PDF blanka">
-                                        <i class="ti ti-download"></i>
+                                    <a href="{{ route('certificates.download', $certificate) }}" target="_blank" class="btn btn-ghost-primary px-3 py-2" title="PDF blanka">
+                                        <i class="ti ti-download fs-2"></i>
                                     </a>
-                                    <a href="{{ route('certificates.edit', $certificate) }}" class="btn btn-sm btn-ghost-secondary" title="Tahrirlash">
-                                        <i class="ti ti-edit"></i>
+                                    <a href="{{ route('certificates.edit', $certificate) }}" class="btn btn-ghost-secondary px-3 py-2" title="Tahrirlash">
+                                        <i class="ti ti-edit fs-2"></i>
                                     </a>
-                                    <form method="POST" action="{{ route('certificates.destroy', $certificate) }}" class="d-inline"
-                                          onsubmit="return confirm('Ushbu guvohnoma o'chirilsinmi?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-ghost-danger" title="O'chirish">
-                                            <i class="ti ti-trash"></i>
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-ghost-danger px-3 py-2" title="O'chirish"
+                                            data-bs-toggle="modal" data-bs-target="#deleteCertificateModal"
+                                            data-action="{{ route('certificates.destroy', $certificate) }}"
+                                            data-number="{{ $certificate->certificate_number }}"
+                                            data-name="{{ $certificate->full_name }}">
+                                        <i class="ti ti-trash fs-2"></i>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -76,4 +75,6 @@
             </div>
         @endif
     </div>
+
+    @include('certificates._delete_modal', ['deleteCertificate' => null])
 @endsection

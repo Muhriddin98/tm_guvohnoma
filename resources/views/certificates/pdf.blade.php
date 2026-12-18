@@ -18,188 +18,221 @@
         'certificate' => $certificate->id,
         'number' => $certificate->certificate_number,
     ]);
-    $qrCode = \QrCode::format('png')->size(300)->margin(0)->generate($qrUrl);
+    $qrCode = \QrCode::format('png')->size(300)->margin(1)->generate($qrUrl);
 @endphp
 <!doctype html>
 <html lang="uz">
 <head>
     <meta charset="utf-8">
     <style>
-        @page { margin: 10mm; }
+        @font-face {
+            font-family: 'Liberation Serif';
+            src: url('{{ resource_path('fonts/liberation-serif/LiberationSerif-Regular.ttf') }}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Liberation Serif';
+            src: url('{{ resource_path('fonts/liberation-serif/LiberationSerif-Bold.ttf') }}') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Liberation Serif';
+            src: url('{{ resource_path('fonts/liberation-serif/LiberationSerif-Italic.ttf') }}') format('truetype');
+            font-weight: normal;
+            font-style: italic;
+        }
+        @font-face {
+            font-family: 'Liberation Serif';
+            src: url('{{ resource_path('fonts/liberation-serif/LiberationSerif-BoldItalic.ttf') }}') format('truetype');
+            font-weight: bold;
+            font-style: italic;
+        }
+        @font-face {
+            font-family: 'Liberation Sans';
+            src: url('{{ resource_path('fonts/liberation-sans/LiberationSans-Regular.ttf') }}') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Liberation Sans';
+            src: url('{{ resource_path('fonts/liberation-sans/LiberationSans-Bold.ttf') }}') format('truetype');
+            font-weight: bold;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Liberation Sans';
+            src: url('{{ resource_path('fonts/liberation-sans/LiberationSans-Italic.ttf') }}') format('truetype');
+            font-weight: normal;
+            font-style: italic;
+        }
+        @font-face {
+            font-family: 'Liberation Sans';
+            src: url('{{ resource_path('fonts/liberation-sans/LiberationSans-BoldItalic.ttf') }}') format('truetype');
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        @page { margin: 0; }
         body {
-            font-family: "DejaVu Serif", "Times New Roman", serif;
-            color: #000;
-            font-size: 10pt;
-            line-height: 1.3;
+            font-family: 'Liberation Serif', 'Times New Roman', serif;
+            color: #111827;
             margin: 0;
         }
-        table.blank {
-            width: 100%;
-            table-layout: fixed;
-            border-collapse: collapse;
-            border: 1.5pt solid #111;
+        p { margin: 0; padding: 0; }
+        .bg {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 297mm;
+            height: 210mm;
+            z-index: -1;
         }
-        table.blank > tr > td,
-        table.blank td.col-left,
-        table.blank td.col-right {
-            vertical-align: top;
-            padding: 8pt 10pt;
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 11mm 16mm 6mm 16mm;
+            text-align: center;
         }
-        td.col-left { width: 60%; border-right: 1.5pt solid #111; }
-        td.col-right { width: 40%; }
-        .center { text-align: center; }
-        .org {
+
+        .org1, .org2, .org3 {
+            font-family: 'Liberation Sans', sans-serif;
             font-weight: bold;
-            font-size: 9.5pt;
-            line-height: 1.25;
-            text-align: center;
-        }
-        .doc-title {
-            font-weight: bold;
-            font-size: 16pt;
-            letter-spacing: 1pt;
-            text-align: center;
-            white-space: nowrap;
-            margin: 8pt 0 6pt 0;
-        }
-        .doc-title .num { letter-spacing: 0; }
-        .berildi {
-            border-bottom: 0.8pt solid #000;
-            padding-bottom: 4pt;
-            font-size: 11pt;
-        }
-        .berildi .value { font-weight: bold; }
-        .caption {
-            font-size: 7.5pt;
-            color: #333;
-            text-align: center;
+            font-size: 17pt;
+            color: #0c314d;
             margin-top: 2pt;
         }
-        .caption-left { text-align: left; }
-        .caption-right { text-align: right; }
-        .body-text { font-size: 10.5pt; text-align: center; margin-top: 7pt; }
-        .dates { font-size: 10.5pt; margin-top: 9pt; line-height: 1.4; }
-        .exam { font-size: 10.5pt; margin-top: 8pt; line-height: 1.4; }
-        table.grades { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
-        table.grades td { padding: 2pt 0; vertical-align: top; }
-        table.grades td.grade { text-align: right; font-weight: bold; font-size: 11.5pt; width: 34%; }
-        table.grades .grade-sub { font-size: 7.5pt; font-weight: normal; color: #333; }
-        .issue { font-size: 10.5pt; margin-top: 4pt; }
-        .head-title { font-weight: bold; font-size: 11pt; margin-top: 3pt; }
-        .head-name { font-weight: bold; font-size: 10.5pt; border-bottom: 0.8pt solid #000; padding-bottom: 2pt; }
-        .sign-row { width: 100%; border-collapse: collapse; }
-        .sign-row td { padding: 0; vertical-align: top; }
-        .qr { text-align: center; margin-top: 6pt; }
-        .qr img { width: 27mm; height: 27mm; margin: 5px; }
-        .inspector { font-size: 10pt; line-height: 1.45; margin-top: 7pt; }
-        .inspector .bold { font-weight: bold; }
-        .bottom {
-            width: 74%;
-            margin-left: auto;
-            margin-top: 10pt;
-            text-align: center;
-        }
-        .bottom-word {
-            color: #00913f;
+        .org1 { margin-top: 0; }
+        .gold-line { width: 38%; height: 1.5pt; background: #c9a227; margin: 5pt auto 0 auto; }
+
+        .title {
             font-weight: bold;
-            font-size: 20pt;
-            letter-spacing: 7pt;
-            margin-bottom: 5pt;
+            font-size: 25pt;
+            color: #b91c1c;
+            margin-top: 18pt;
         }
-        .bottom img { width: 72mm; }
+        .berildi { font-size: 12.5pt; margin-top: 24pt; }
+        .berildi .name { font-family: 'Liberation Sans', sans-serif; font-weight: bold; font-size: 14.5pt; color: #0c314d; }
+        .caption { font-family: 'Liberation Sans', sans-serif; font-style: italic; font-size: 10pt; color: #4b5563; margin-top: 2pt; }
+
+        .body-text { font-size: 12pt; line-height: 1.55; margin-top: 10pt; }
+        .exam-text { font-size: 12pt; line-height: 1.55; margin-top: 4pt; }
+        .b { font-weight: bold; color: #0b1926; }
+
+        table.lower { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 24pt; }
+        table.lower td { padding: 0 6pt; vertical-align: top; }
+        .grades { border-left: 3pt solid #0a6e53; padding-left: 10pt; text-align: left; }
+        .grade-row { width: 100%; border-collapse: collapse; }
+        .grade-row td { padding: 5pt 0; font-family: 'Liberation Sans', sans-serif; font-weight: bold; font-size: 10.5pt; }
+        .grade-row td.label { color: #0a6e53; }
+        .grade-row td.value { color: #0c314d; text-align: right; }
+        .grade-row.dotted td { border-bottom: 1pt dotted #9aa5b1; }
+
+        .qr-box {
+            display: inline-block;
+            border: 1.5pt solid #c9a227;
+            border-radius: 6pt;
+            background: #ffffff;
+            padding: 4pt;
+        }
+        .qr-box img { display: block; width: 26mm; height: 26mm; }
+
+        .right-col { text-align: right; border-right: 3pt solid #0a6e53; padding-right: 10pt; }
+        .issue { font-family: 'Liberation Sans', sans-serif; font-weight: bold; font-size: 10pt; color: #1f2937; }
+        .commission-label { font-family: 'Liberation Sans', sans-serif; font-weight: bold; font-size: 10pt; color: #0a6e53; margin-top: 6pt; }
+        .commission-name { font-family: 'Liberation Sans', sans-serif; font-weight: bold; font-size: 12pt; color: #0c314d; margin-top: 2pt; }
+        .right-col .caption { margin-top: 1pt; }
+
+        .hr-gold { border-top: 1.5pt solid #c9a227; margin-top: 16pt; }
+        .inspector-text {
+            width: 80%;
+            margin: 8pt auto 0 auto;
+            text-align: left;
+            font-size: 10.5pt;
+            line-height: 1.55;
+        }
+        table.sign { width: 80%; margin: 6pt auto 0 auto; border-collapse: collapse; table-layout: fixed; }
+        table.sign td { padding: 0 4pt; vertical-align: top; }
+        .sign-line { border-bottom: 0.8pt solid #111827; height: 12pt; }
+        .sign-caption { font-family: 'Liberation Sans', sans-serif; font-style: italic; font-size: 10pt; color: #4b5563; margin-top: 1pt; }
+        .inspector-name { font-family: 'Liberation Sans', sans-serif; font-size: 10pt; color: #0c314d; }
+        .mo { font-weight: bold; font-size: 11.5pt; color: #0c314d; text-align: center; }
     </style>
 </head>
 <body>
-<table class="blank">
-    <colgroup>
-        <col style="width: 60%;">
-        <col style="width: 40%;">
-    </colgroup>
-    <tr>
-        <td class="col-left">
-            <div class="org">
-                O‘ZBEKISTON RESPUBLIKASI<br>
-                TOSHKENT SHAHRI<br>
-                “TRAKTORCHI-MASHINIST TALABI” MChJ
-            </div>
+<img class="bg" src="{{ resource_path('blank/certificate-background.png') }}" alt="">
 
-            <div class="doc-title">GUVOHNOMA <span class="num">№ {{ $certificate->certificate_number }}</span></div>
+<div class="content">
+    <p class="org1">O‘ZBEKISTON RESPUBLIKASI</p>
+    <p class="org3">“TRAKTORCHI-MASHINIST TALABI” MChJ</p>
+    <div class="gold-line"></div>
 
-            <div class="berildi">
-                Berildi: <span class="value">{{ $certificate->full_name }}</span> ga
-            </div>
-            <div class="caption">(familiyasi, ismi, otasining ismi)</div>
+    <p class="title">G U V O H N O M A &nbsp;№ {{ $certificate->certificate_number }}</p>
 
-            <div class="body-text">
-                O‘zbekistan Respublikasi Vazirlar Mahkamasining
-                2023 yil 29 apreldagi 170-son qarori bilan
-                tasdiqlangan <b>{{ $certificate->training_hours }}</b> soatli o‘quv dasturi asosida
-                <b>{{ $certificate->categories }}</b> toifasiga
-            </div>
+    <p class="berildi">Berildi: <span class="name">{{ $certificate->full_name }}</span> ga</p>
+    <p class="caption">(familiyasi, ismi, otasining ismi)</p>
 
-            <div class="dates">
-                {{ $certificate->start_date->format('Y') }} yil «{{ $certificate->start_date->format('d') }}» {{ $months[(int) $certificate->start_date->format('n')]['from'] }}<br>
-                {{ $certificate->end_date->format('Y') }} yil «{{ $certificate->end_date->format('d') }}» {{ $months[(int) $certificate->end_date->format('n')]['to'] }} <b>malakasini oshirdi.</b>
-            </div>
+    <p class="body-text">
+        O‘zbekistan Respublikasi Vazirlar Mahkamasining 2023-yil 29-apreldagi <span class="b">170-son</span> qarori bilan tasdiqlangan <span class="b">{{ $certificate->training_hours }} soatli</span> o‘quv dasturi asosida<br><span class="b">{{ $certificate->categories }}</span> toifasiga {{ $certificate->start_date->format('Y') }}-yil «{{ $certificate->start_date->format('d') }}» {{ $months[(int) $certificate->start_date->format('n')]['from'] }} {{ $certificate->end_date->format('Y') }}-yil «{{ $certificate->end_date->format('d') }}» {{ $months[(int) $certificate->end_date->format('n')]['to'] }} <span class="b">nazariy va amaliy bilimini oshirdi va kursini tamomladi.</span>
+    </p>
 
-            <div class="exam">
-                {{ $certificate->exam_date->format('Y') }} yil «{{ $certificate->exam_date->format('d') }}» {{ $months[(int) $certificate->exam_date->format('n')]['at'] }}
-                <b>{{ $certificate->meeting_number }}</b>-raqamli majlis qaroriga asosan bitirish imtihonidan
-                quyidagi baholarni <i>(qoniqarli, yaxshi, a’lo)</i> oldi.
-            </div>
-        </td>
+    <p class="exam-text">
+        {{ $certificate->exam_date->format('Y') }}-yil «{{ $certificate->exam_date->format('d') }}» {{ $months[(int) $certificate->exam_date->format('n')]['at'] }} <span class="b">{{ $certificate->meeting_number }}</span> raqamli majlis qaroriga asosan bitirish imtihonidan quyidagi baholarni <i>(qoniqarli, yaxshi, a’lo)</i> oldi:
+    </p>
 
-        <td class="col-right">
-            <table class="grades">
-                <tr>
-                    <td>YHHQ bo‘yicha</td>
-                    <td class="grade">{{ \App\Models\Certificate::gradeName($certificate->grade_yhhq) }}<br><span class="grade-sub">(baho)</span></td>
-                </tr>
-                <tr>
-                    <td>Nazariy amaliyot bo‘yicha</td>
-                    <td class="grade">{{ \App\Models\Certificate::gradeName($certificate->grade_theory_practice) }}<br><span class="grade-sub">(baho)</span></td>
-                </tr>
-                <tr>
-                    <td>Texnikani boshqarish</td>
-                    <td class="grade">{{ \App\Models\Certificate::gradeName($certificate->grade_machine_control) }}<br><span class="grade-sub">(baho)</span></td>
-                </tr>
-            </table>
+    <table class="lower">
+        <tr>
+            <td style="width: 34%;">
+                <div class="grades">
+                    <table class="grade-row dotted">
+                        <tr><td class="label">YHHQ bo‘yicha</td><td class="value">{{ \App\Models\Certificate::gradeName($certificate->grade_yhhq) }}</td></tr>
+                    </table>
+                    <table class="grade-row dotted">
+                        <tr><td class="label">Nazariy amaliyot bo‘yicha</td><td class="value">{{ \App\Models\Certificate::gradeName($certificate->grade_theory_practice) }}</td></tr>
+                    </table>
+                    <table class="grade-row">
+                        <tr><td class="label">Texnikani boshqarish</td><td class="value">{{ \App\Models\Certificate::gradeName($certificate->grade_machine_control) }}</td></tr>
+                    </table>
+                </div>
+            </td>
 
-            <div class="issue">
-                Ushbu hujjat «{{ $certificate->issue_date->format('d') }}» {{ $months[(int) $certificate->issue_date->format('n')]['name'] }} {{ $certificate->issue_date->format('Y') }} yilda berildi.
-            </div>
+            <td style="width: 32%; text-align: center;">
+                <span class="qr-box"><img src="data:image/png;base64,{{ base64_encode($qrCode) }}" alt="QR"></span>
+            </td>
 
-            <div class="head-title">Imtihon komissiyasi rahbari:</div>
-            <div class="head-name">{{ $certificate->commission_head_name }}</div>
-            <table class="sign-row">
-                <tr>
-                    <td class="caption caption-left">(familiyasi, ismi, otasining ismi)</td>
-                    <td class="caption caption-right" style="width: 30%;">(imzo)</td>
-                </tr>
-            </table>
+            <td style="width: 34%;">
+                <div class="right-col">
+                    <p class="issue">Ushbu hujjat «{{ $certificate->issue_date->format('d') }}» {{ $months[(int) $certificate->issue_date->format('n')]['name'] }} {{ $certificate->issue_date->format('Y') }}-yilda berildi.</p>
+                    <p class="commission-label">Imtihon komissiyasi rahbari:</p>
+                    <p class="commission-name">{{ $certificate->commission_head_name }}</p>
+                    <p class="caption">(familiyasi, ismi, otasining ismi)</p>
+                </div>
+            </td>
+        </tr>
+    </table>
 
-            <div class="qr">
-                <img src="data:image/png;base64,{{ base64_encode($qrCode) }}" alt="QR">
-            </div>
+    <div class="hr-gold"></div>
 
-            <div class="inspector">
-                “O‘zagroinspeksiyaning” ______________<br>
-                tuman bo‘limi tomonidan 20__ yil<br>
-                __________________ da ______________ seriali va<br>
-                __________________ raqamli<br>
-                <span class="bold">traktorchi-mashinist guvohnomasi</span> berildi.<br><br>
-                Inspektor ___________________________<br>
-                <span class="caption">(familiyasi, ismi, otasining ismi)</span>
-                <span class="caption" style="float: right;">(imzo)</span><br>
-                <div class="center" style="margin-top: 6pt;">M.O‘</div>
-            </div>
-        </td>
-    </tr>
-</table>
+    <p class="inspector-text">
+        “O‘zagroinspeksiyaning” _______________ tuman bo‘limi tomonidan 20__ yil ______________ da ____________ seriali va ______________ raqamli <span class="b">traktorchi-mashinist guvohnomasi berildi.</span>
+    </p>
 
-<div class="bottom">
-    <div class="bottom-word">GUVOHNOMA</div>
-    <img src="{{ resource_path('blank/tractor.jpg') }}" alt="">
+    <table class="sign">
+        <tr>
+            <td style="width: 48%;">
+                <p class="inspector-name">Inspektor ____________________</p>
+                <p class="sign-caption">(familiyasi, ismi, otasining ismi)</p>
+            </td>
+            <td style="width: 27%;">
+                <div class="sign-line"></div>
+                <p class="sign-caption" style="text-align: center;">(imzo)</p>
+            </td>
+            <td style="width: 25%;">
+                <p class="mo">M.O‘.</p>
+            </td>
+        </tr>
+    </table>
 </div>
 </body>
 </html>

@@ -46,7 +46,7 @@ class CertificateTest extends TestCase
 
         $certificate = Certificate::first();
         $this->assertNotNull($certificate);
-        $this->assertSame('000001', $certificate->certificate_number);
+        $this->assertSame('209', $certificate->certificate_number);
         $response->assertRedirect(route('certificates.show', $certificate));
 
         Storage::disk('public')->assertExists($certificate->pdf_path);
@@ -60,7 +60,7 @@ class CertificateTest extends TestCase
         $this->get('/certificates')
             ->assertOk()
             ->assertSee('Ibroximov Islombek')
-            ->assertSee('000001');
+            ->assertSee('209');
     }
 
     public function test_qr_code_url_returns_pdf(): void

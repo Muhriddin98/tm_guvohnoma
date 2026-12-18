@@ -14,6 +14,7 @@ Oxirgi yangilanish: 2026-12-17
 - **Maqsad:** Eski "guvohnoma" tiziminin biznes mantiqini yangi, to'g'ri yozilgan tizimda qayta yaratish (guvohnoma berish + PDF blanka chiqarish)
 - **Lokal path:** `D:\OSPanel\domains\tm_guvohnoma`
 - **Git remote:** `https://github.com/Muhriddin98/tm_guvohnoma.git`, branch `main`
+- **Domen:** `tmt-guvohnoma.uz` (AIRNET — faollashuvi kutilmoqda, provayderga murojaat qilingan)
 - **Holati:** Laravel karkas tayyor, birinchi commit GitHub'ga push qilingan (`006a72a`). `.env` va `vendor/` `.gitignore` da (repo'ga kirmaydi)
 
 ## 2. Texnologiyalar (versiyalar)
@@ -139,7 +140,7 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
   majlis qarori raqami, 3 baho, berilgan sana, komissiya rahbari F.I.O; qolgan matnlarni tizim yozadi.
   Oqim: Saqlash → QR-kodli blanka (PDF) chiqadi. Toifa maydoni — oddiy matn (checkbox emas)
 - [x] Composer paketlar o'rnatildi (buyurtmachi roziligi bilan): `barryvdh/laravel-dompdf ^3.1`, `simplesoftwareio/simple-qrcode ^4.2`
-- [x] `certificates` migrationi + `Certificate` modeli (Eloquent, students jadvalisiz): raqam (6 xonali, `000001` dan),
+- [x] `certificates` migrationi + `Certificate` modeli (Eloquent, students jadvalisiz): raqam (3 xonali, `209` dan — buyurtmachi aniqladi),
   F.I.O, soat, toifa (matn), sanalar, majlis raqami, 3 baho (3/4/5), berilgan sana, komissiya rahbari, `pdf_path`
 - [x] CRUD: ro'yxat (qidiruv: raqam/F.I.O, pagination), Yangi guvohnoma formasi, ko'rish, tahrirlash (PDF qayta tayyorlanadi), o'chirish
 - [x] PDF blanka (A4 portrait, 1 sahifa): chap/o'ng ustunli ramka, 3 baho matni, QR-kod M.O' QK o'rnida (Muhr vazifasi),
@@ -148,10 +149,18 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
 - [x] QR havola: `GET /guvohnoma/{id}/{raqam}` (ommaviy) → PDF; noto'g'ri raqamda 404
 - [x] Dashboard'dagi guvohnomalar soni real (`Certificate::count()`), sidebar menyulari aktiv havolaga aylandi
 - [x] Testlar: 10 passed (32+ assertion — yaratish+PDF fayl, ro'yxat, QR havola 200/404, yangilash, o'chirish)
-- [ ] **Ochiq savol:** guvohnoma raqami necha xona va hozir nechanchi raqamda — buyurtmachidan aniqlanadi (hozircha 6 xona, `000001` dan)
+- [x] **Raqam aniqlandi:** 3 xonali, **209 dan** boshlanadi (buyurtmachi). Mavjud sinov yozuvi ham 209 ga o'tkazildi
 - [x] Blankaga tuzatish (buyurtmachi sinovidan keyin): ustunlar nisbati **60/40** (chap/o'ng) — chap ustunda
   "malakasini oshirdi." bir qatorda tugaydi; QR-kod markazda va atrofida 5px margin bilan.
   Eslatma: DomPDF'da `table-layout: fixed` + `<col>` bo'lmasa 50% nisbat ishlamaydi (kontentga qarab taqsimlaydi)
+- [x] **Blankani Word namunasiga (docx v3) birga-bir moslash (buyurtmachi talabi):** Times New Roman o'rniga
+  metrik bir xil **Liberation Serif** (OFL, 2.1.5) `resources/fonts/liberation-serif/` ga embed qilindi;
+  sahifa chetlari 20mm/10mm, jadval ustunlari 91.9mm + 4.6mm + 93.3mm, chegara 0.5pt, asosiy matn 12pt,
+  sarlavha harflari 16pt, pastdagi yozuv 28pt `#00B050`, rasm 85mm atrofi (hujjatdagi traktor rasmi docx'dan olindi).
+  Word matni qabul qilindi (yangi jumla: "...nazariy va amaliy bilimini oshirdi va kursini tamomladi" — imlo tuzatilgan).
+  60/40 nisbati Word nisbatiga qaytarildi. QR markazda + 5px margin saqlandi, imlo tuzatishlar va lotin `MCHJ` ham saqlandi.
+  Texnik eslatma: DomPDF `<colgroup>` va mm kengliklarni e'tiborsiz qoldiradi (ustunlar teng bo'lib qoladi) —
+  kengliklar foizda (`48.4% / 2.4% / 49.1%`) berilishi shart. Pastdagi blok ham xuddi shu usulda (52.6% katakda, 28pt yozuv, 85.2mm rasm)
 
 ## 7. Boshqa kompyuterda ishni davom ettirish
 
@@ -177,7 +186,25 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
 - [x] Dashboard (sonlar: foydalanuvchilar — real, guvohnomalar — real)
 - [x] CRUD: guvohnomalar ro'yxati/qidiruv, qo'shish, tahrirlash, ko'rish, o'chirish
 - [x] PDF blanka: HTML/DomPDF, traktor rasmi, QR (M.O' QK o'rnida), A4 portrait layout, 1 sahifa
-- [x] Guvohnoma raqami generatsiyasi (6 xonali ketma-ketlik) — **vaqtincha taxmin**: raqam xona soni va hozirgi oxirgi raqam buyurtmachidan aniqlanmoqda (2026-12-17); aniqlangach `CertificateNumber` va ustun uzunligi tuzatiladi
+- [x] Guvohnoma raqami generatsiyasi (3 xonali, 209 dan boshlanadi — buyurtmachi aniqladi)
+- [x] Blankaga oxirgi tuzatishlar (buyurtmachi): tashkilot yozuvlari 11pt ga kattalashtirildi, "G U V O H N O M A"
+  harf-oraliq bilan (word-space), pastdagi blok kengligi yuqori o'ng ustunchalik (93.3mm, rasm ham shuncha),
+  QR-kod "Imtihon komissiyasi rahbari:" yozuvi yonida (atrofida 5pt margin bilan — burchakka yopishib qolmasligi uchun)
+- [x] Ro'yxatdagi amallar tugmalari/ikonkalari kattalashtirildi (`btn-sm` olib tashlandi, ikonkalar `fs-2`)
+- [x] O'chirish xavfsizligi: Tabler modal tasdiqlash (raqam + F.I.O ko'rsatiladi, "Ha, o'chirish" bosilsagina o'chadi).
+  Eslatma: eski inline `confirm()` dagi apostrof (`o'chirilsinmi`) JS sintaksisini buzib, tasdiqlash ishlamay qolgan edi — tuzatildi
+- [x] **Blanka dizayni yangilandi (Gemini namunasi asosida):** A4 landscape, to'liq sahifali fon PNG
+  (`resources/blank/certificate-background.png`, 1248×832), Liberation Sans + Serif (namunadagi aniq o'lcham/ranglar:
+  sarlavha 18/11.5/17pt, "GUVOHNOMA" 25pt qizil, matn 12pt, baholar 10.5pt, pastki yozuvlar 10–12pt).
+  QR markazda oltin ramkada; eski Word layoutidagi pastki blok (yashil yozuv + traktor fotosi) yangi dizaynda yo'q.
+  Namuna fayllar: `Code_Generated_Image.png`, `yangiguvohnoma.pdf` (loyiha ildizida).
+  Hajm optimallashtirish: shriftlar subset qilingan (har biri ~19KB, faqat blankada ishlatiladigan belgilar),
+  PDF hajmi 1.73MB → ~379KB. Fon PNG'da qoldirilgan (JPEG variant DomPDF'da yuklanmadi). Eslatma: `storage/fonts/`
+  keshi tozalanmasa eski to'liq shriftlar ishlatilaveradi — deploy'da shu papka bo'sh/temiz bo'lishi kerak.
+  Buyurtmachi tuzatishlari: "TOSHKENT SHAHRI" qatori olib tashlandi (tashkilot nomi 2 qator),
+  toifalar yangi qatordan boshlanadi, "nazariy va amaliy bilimini oshirdi va kursini tamomladi" to'liq bold
+  Tuzatish: tashkilotning 3 qatori bir xil (17pt, to'q ko'k, Liberation Sans Bold); A4 landscape
+  (297×210mm) chop etish tekshiruvi — barcha matn printer maydonidan xavfsiz ichkarida (chetlar ≥12.9mm), fon chetlari kesilishi mumkin (dekor)
 - [x] Birinchi commit va push (`006a72a` + `ef48d72`); Guvohnomalar moduli ham commit/push qilindi (`5b1c73f`, 85 fayl)
 
 ## 9. Xosting va joylashtirish (deploy) — AIRNET cPanel, SSH yo'q

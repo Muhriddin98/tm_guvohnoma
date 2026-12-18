@@ -17,14 +17,12 @@
                 <a href="{{ route('certificates.edit', $certificate) }}" class="btn btn-primary">
                     <i class="ti ti-edit me-1"></i> Tahrirlash
                 </a>
-                <form method="POST" action="{{ route('certificates.destroy', $certificate) }}"
-                      onsubmit="return confirm('Ushbu guvohnoma o'chirilsinmi?');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">
-                        <i class="ti ti-trash me-1"></i> O'chirish
-                    </button>
-                </form>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCertificateModal"
+                        data-action="{{ route('certificates.destroy', $certificate) }}"
+                        data-number="{{ $certificate->certificate_number }}"
+                        data-name="{{ $certificate->full_name }}">
+                    <i class="ti ti-trash me-1"></i> O'chirish
+                </button>
             </div>
         </div>
 
@@ -71,4 +69,6 @@
             </dl>
         </div>
     </div>
+
+    @include('certificates._delete_modal', ['deleteCertificate' => $certificate])
 @endsection

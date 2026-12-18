@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('certificates', function (Blueprint $table) {
             $table->id();
-            $table->string('certificate_number', 6)->unique();
+            $table->string('certificate_number', 3)->unique();
             $table->string('full_name');
             $table->unsignedSmallInteger('training_hours');
             $table->string('categories');

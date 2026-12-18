@@ -13,7 +13,7 @@ class CertificatePdfService
         $path = 'certificates/'.$certificate->id.'_'.$certificate->certificate_number.'.pdf';
 
         $pdf = Pdf::loadView('certificates.pdf', ['certificate' => $certificate])
-            ->setPaper('a4', 'portrait');
+            ->setPaper('a4', 'landscape');
 
         Storage::disk('public')->put($path, $pdf->output());
 

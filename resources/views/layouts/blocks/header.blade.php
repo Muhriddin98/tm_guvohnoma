@@ -5,7 +5,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="navbar-nav flex-row order-md-last">
+        <div class="navbar-nav flex-row ms-auto">
             <div class="nav-item dropdown">
                 <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown"
                    aria-label="Foydalanuvchi menyusi">
@@ -29,19 +29,5 @@
             </div>
         </div>
 
-        <div class="collapse navbar-collapse" id="navbar-menu">
-            <div class="d-flex flex-column flex-md-row flex-1 align-items-stretch align-items-md-center">
-                <ul class="navbar-nav">
-                    <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <a class="nav-link" href="{{ route('dashboard') }}">
-                            <span class="nav-link-icon">
-                                <i class="ti ti-home"></i>
-                            </span>
-                            <span class="nav-link-title">Bosh sahifa</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
     </div>
 </header>
