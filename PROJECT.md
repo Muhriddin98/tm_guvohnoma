@@ -161,6 +161,9 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
   60/40 nisbati Word nisbatiga qaytarildi. QR markazda + 5px margin saqlandi, imlo tuzatishlar va lotin `MCHJ` ham saqlandi.
   Texnik eslatma: DomPDF `<colgroup>` va mm kengliklarni e'tiborsiz qoldiradi (ustunlar teng bo'lib qoladi) —
   kengliklar foizda (`48.4% / 2.4% / 49.1%`) berilishi shart. Pastdagi blok ham xuddi shu usulda (52.6% katakda, 28pt yozuv, 85.2mm rasm)
+- [x] **2026-12-18 ishlari commit/push qilindi (`bb0b04c`):** Gemini landscape dizayn qo'llandi (fon PNG, Liberation Sans+Serif subset,
+  PDF ~379KB), raqam 209 dan, o'chirish modal tasdiqlash, ikonka/footer/header UI tuzatishlar, buyurtmachi talablari
+  (Toshkent shahri yo'q, toifa yangi qatorda, jumla bold). Ertaga: domen faollashsa deploy qilib sinab ko'rish
 
 ## 7. Boshqa kompyuterda ishni davom ettirish
 
