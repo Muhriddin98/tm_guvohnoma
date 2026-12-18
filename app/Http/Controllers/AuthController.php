@@ -22,7 +22,9 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'));
+            $intended = $request->session()->pull('url.intended', route('dashboard'));
+
+            return redirect()->to($this->withAppPort($intended));
         }
 
         return back()
@@ -38,5 +40,49 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    /**
+     * Lokal OSPanel proksi Host portini kesib yuboradi, shuning uchun
+     * session'dagi intended URL portsiz (80-port deb) saqlangan bo'ladi.
+     * APP_URL da aniq port bo'lsa va host mos kelsa, portni tiklaymiz.
+     * Xostingda APP_URL portsiz — bu metod URLni o'zgartirmaydi.
+     */
+    protected function withAppPort(string $url): string
+    {
+        $appUrl = config('app.url');
+        if (! is_string($appUrl) || $appUrl === '') {
+            return $url;
+        }
+
+        $appPort = parse_url($appUrl, PHP_URL_PORT);
+        if (! $appPort) {
+            return $url;
+        }
+
+        $parts = parse_url($url);
+        if (($parts['host'] ?? null) !== parse_url($appUrl, PHP_URL_HOST)) {
+            return $url;
+        }
+
+        if (isset($parts['port']) && (int) $parts['port'] === (int) $appPort) {
+            return $url;
+        }
+
+        if (isset($parts['port']) && ! in_array((int) $parts['port'], [80, 443], true)) {
+            return $url;
+        }
+
+        $scheme = parse_url($appUrl, PHP_URL_SCHEME) ?: ($parts['scheme'] ?? 'http');
+        $rebuilt = $scheme.'://'.$parts['host'].':'.$appPort.($parts['path'] ?? '');
+
+        if (isset($parts['query'])) {
+            $rebuilt .= '?'.$parts['query'];
+        }
+        if (isset($parts['fragment'])) {
+            $rebuilt .= '#'.$parts['fragment'];
+        }
+
+        return $rebuilt;
     }
 }
