@@ -16,7 +16,7 @@ Oxirgi yangilanish: 2026-12-17
 - **Git remote:** `https://github.com/Muhriddin98/tm_guvohnoma.git`, branch `main`
 - **Domen:** `tmt-guvohnoma.uz` (AIRNET, ID 11701, 2027-12-18 gacha to'langan, ccTLD.UZ ro'yxatdan o'tkazgan).
   **Holat (2026-12-18):** NS delegatsiya qo'llandi (dns1/dns2.airnet.uz, A 176.96.243.100);
-  SSL AutoSSL (Let's Encrypt wildcard) aktiv, muddati 2027-03-18, avtomatik yangilanadi. Sayt hali deploy qilinmagan
+  SSL AutoSSL (Let's Encrypt wildcard) aktiv, muddati 2027-03-18, avtomatik yangilanadi. **Sayt deploy qilindi va ishlayapti (2026-12-18)** — https://tmt-guvohnoma.uz/login ochiladi, QR havola PDF beradi
 - **Holati:** Laravel karkas tayyor, birinchi commit GitHub'ga push qilingan (`006a72a`). `.env` va `vendor/` `.gitignore` da (repo'ga kirmaydi)
 
 ## 2. Texnologiyalar (versiyalar)
@@ -166,6 +166,7 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
 - [x] **2026-12-18 ishlari commit/push qilindi (`bb0b04c`):** Gemini landscape dizayn qo'llandi (fon PNG, Liberation Sans+Serif subset,
   PDF ~379KB), raqam 209 dan, o'chirish modal tasdiqlash, ikonka/footer/header UI tuzatishlar, buyurtmachi talablari
   (Toshkent shahri yo'q, toifa yangi qatorda, jumla bold). Ertaga: domen faollashsa deploy qilib sinab ko'rish
+- [x] **Deploy bajarildi (2026-12-18, ZIP usuli):** loyiha xostingda `~/tm` papkasiga joylashtirildi, document root `~/tm/public`, PHP 8.1, `DB_HOST=localhost`, server `.env` da `APP_URL=https://tmt-guvohnoma.uz`. Login, guvohnoma yaratish+PDF va QR havolasi (`/guvohnoma/{id}/{raqam}`) xostingda ishlaydi (№ 209 sinov yozuvi). **Darslar:** (1) panelda ZIP ochilganda papkalar 0644 bo'lib chiqadi — rekursiv 0755 (storage/bootstrap/cache 0775) zarur, bir martalik skript bilan qilindi; (2) `public/.htaccess` dagi `Options -MultiViews -Indexes` qatori shu xostingda 500 beradi — repo'dan olib tashlandi; (3) Laravel logiga DB paroli stacktrace'da tushib qoladi — logni tozalab turish kerak; (4) DB user paroli panel generatorida yaratilgan bo'lishi kerak.
 
 ## 7. Boshqa kompyuterda ishni davom ettirish
 
