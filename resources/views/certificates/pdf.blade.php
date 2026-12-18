@@ -116,8 +116,8 @@
         .berildi .name { font-family: 'Liberation Sans', sans-serif; font-weight: bold; font-size: 14.5pt; color: #0c314d; }
         .caption { font-family: 'Liberation Sans', sans-serif; font-style: italic; font-size: 10pt; color: #4b5563; margin-top: 2pt; }
 
-        .body-text { font-size: 12pt; line-height: 1.55; margin-top: 10pt; }
-        .exam-text { font-size: 12pt; line-height: 1.55; margin-top: 4pt; }
+        .body-text { font-size: 14pt; line-height: 1.35; margin-top: 10pt; }
+        .exam-text { font-size: 14pt; line-height: 1.35; margin-top: 4pt; }
         .b { font-weight: bold; color: #0b1926; }
 
         table.lower { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 24pt; }
@@ -174,7 +174,7 @@
     <p class="caption">(familiyasi, ismi, otasining ismi)</p>
 
     <p class="body-text">
-        O‘zbekistan Respublikasi Vazirlar Mahkamasining 2023-yil 29-apreldagi <span class="b">170-son</span> qarori bilan tasdiqlangan <span class="b">{{ $certificate->training_hours }} soatli</span> o‘quv dasturi asosida<br><span class="b">{{ $certificate->categories }}</span> toifasiga {{ $certificate->start_date->format('Y') }}-yil «{{ $certificate->start_date->format('d') }}» {{ $months[(int) $certificate->start_date->format('n')]['from'] }} {{ $certificate->end_date->format('Y') }}-yil «{{ $certificate->end_date->format('d') }}» {{ $months[(int) $certificate->end_date->format('n')]['to'] }} <span class="b">nazariy va amaliy bilimini oshirdi va kursini tamomladi.</span>
+        O‘zbekistan Respublikasi Vazirlar Mahkamasining 2023-yil 29-apreldagi <span class="b">170-son</span> qarori bilan<br>tasdiqlangan <span class="b">{{ $certificate->training_hours }} soatli</span> o‘quv dasturi asosida <span class="b">{{ $certificate->categories }}</span> toifasiga {{ $certificate->start_date->format('Y') }}-yil «{{ $certificate->start_date->format('d') }}» {{ $months[(int) $certificate->start_date->format('n')]['from'] }} {{ $certificate->end_date->format('Y') }}-yil «{{ $certificate->end_date->format('d') }}» {{ $months[(int) $certificate->end_date->format('n')]['to'] }}<br><span class="b">nazariy va amaliy bilimini oshirdi va kursini tamomladi.</span>
     </p>
 
     <p class="exam-text">

@@ -14,7 +14,9 @@ Oxirgi yangilanish: 2026-12-17
 - **Maqsad:** Eski "guvohnoma" tiziminin biznes mantiqini yangi, to'g'ri yozilgan tizimda qayta yaratish (guvohnoma berish + PDF blanka chiqarish)
 - **Lokal path:** `D:\OSPanel\domains\tm_guvohnoma`
 - **Git remote:** `https://github.com/Muhriddin98/tm_guvohnoma.git`, branch `main`
-- **Domen:** `tmt-guvohnoma.uz` (AIRNET — faollashuvi kutilmoqda, provayderga murojaat qilingan)
+- **Domen:** `tmt-guvohnoma.uz` (AIRNET, ID 11701, 2027-12-18 gacha to'langan, ccTLD.UZ ro'yxatdan o'tkazgan).
+  **Holat (2026-12-18):** NS delegatsiya qo'llandi (dns1/dns2.airnet.uz, A 176.96.243.100);
+  SSL AutoSSL (Let's Encrypt wildcard) aktiv, muddati 2027-03-18, avtomatik yangilanadi. Sayt hali deploy qilinmagan
 - **Holati:** Laravel karkas tayyor, birinchi commit GitHub'ga push qilingan (`006a72a`). `.env` va `vendor/` `.gitignore` da (repo'ga kirmaydi)
 
 ## 2. Texnologiyalar (versiyalar)
@@ -205,7 +207,10 @@ baholar matn ko'rinishi (3=qoniqarli, 4=yaxshi, 5=a'lo), PDF + QR g'oyasi.
   PDF hajmi 1.73MB → ~379KB. Fon PNG'da qoldirilgan (JPEG variant DomPDF'da yuklanmadi). Eslatma: `storage/fonts/`
   keshi tozalanmasa eski to'liq shriftlar ishlatilaveradi — deploy'da shu papka bo'sh/temiz bo'lishi kerak.
   Buyurtmachi tuzatishlari: "TOSHKENT SHAHRI" qatori olib tashlandi (tashkilot nomi 2 qator),
-  toifalar yangi qatordan boshlanadi, "nazariy va amaliy bilimini oshirdi va kursini tamomladi" to'liq bold
+  "nazariy va amaliy bilimini oshirdi va kursini tamomladi" to'liq bold. (Toifani yangi qatordan boshlash sharti keyin bekor qilindi;
+  "nazariy va amaliy..." jumlasining o'zi yangi qatordan boshlanadi, qator oralig'i 1.35, matn 14pt)
+  **Portrait sinovi (2026-12-18):** A4 portraitga joylash variantlari sinab ko'rildi va rad etildi —
+  landscape holatiga qaytarildi. Asosiy matnlar (decree/imtihon paragraflari) 12pt → **14pt** ga oshirildi
   Tuzatish: tashkilotning 3 qatori bir xil (17pt, to'q ko'k, Liberation Sans Bold); A4 landscape
   (297×210mm) chop etish tekshiruvi — barcha matn printer maydonidan xavfsiz ichkarida (chetlar ≥12.9mm), fon chetlari kesilishi mumkin (dekor)
 - [x] Birinchi commit va push (`006a72a` + `ef48d72`); Guvohnomalar moduli ham commit/push qilindi (`5b1c73f`, 85 fayl)
